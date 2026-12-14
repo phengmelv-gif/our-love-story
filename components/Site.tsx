@@ -4,7 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Gift, Heart, Volume2, VolumeX, X } from 'lucide-react';
 import type { Data } from '../lib/data';
 
-const fmt = (d: string) => (d ? new Date(d).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '');
+const fmt = (d: string) => (d ? new Intl.DateTimeFormat('lo-LA', { dateStyle: 'long' }).format(new Date(d)) : '');
 function since(start: string, now: Date) {
   const s = new Date(start);
   if (isNaN(+s) || s > now) return [0, 0, 0, 0, 0];
@@ -35,7 +35,7 @@ export default function Site({ data }: { data: Data }) {
     if (data.music) {
       audio.current ??= new Audio(data.music); audio.current.loop = true;
       try { await audio.current.play(); setPlaying(true); } catch { setPlaying(false); }
-    } else if (!box.current) { // ไม่มีไฟล์เพลง: เล่นเสียงกล่องดนตรี
+    } else if (!box.current) { // ໃຊ້ສຽງກ່ອງດົນຕີເມື່ອບໍ່ມີໄຟລ໌ເພງ
       const ctx = new AudioContext(); let i = 0; const notes = [523, 659, 784, 988, 880, 784, 659, 587];
       const timer = window.setInterval(() => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = notes[i++ % 8]; g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 1.2); }, 450);
       box.current = { ctx, timer }; setPlaying(true);
@@ -50,58 +50,58 @@ export default function Site({ data }: { data: Data }) {
     <MotionConfig reducedMotion="user">
       <div style={{ '--main': data.main, '--soft': data.soft } as React.CSSProperties} className="min-h-screen overflow-x-hidden bg-gradient-to-b from-soft via-[#fff8f3] to-soft">
         {Array.from({ length: 10 }, (_, i) => <span key={i} className="float" style={{ left: `${i * 10 + 3}%`, fontSize: 14 + (i % 4) * 7, animationDuration: `${9 + (i % 5) * 2}s`, animationDelay: `${i * 0.9}s` }}>{['♥', '✿', '♥', '✦'][i % 4]}</span>)}
-        <button onClick={playing ? stop : play} className="btn fixed right-4 top-4 z-40 flex gap-2" aria-pressed={playing}>{playing ? <Volume2 /> : <VolumeX />}{playing ? 'ปิดเพลง' : 'เปิดเพลง'}</button>
+        <button onClick={playing ? stop : play} className="btn fixed right-4 top-4 z-40 flex gap-2" aria-pressed={playing}>{playing ? <Volume2 /> : <VolumeX />}{playing ? 'ປິດເພງ' : 'ເປີດເພງ'}</button>
 
         <header className="relative grid min-h-screen place-items-center bg-cover bg-center p-6 text-center" style={data.hero ? { backgroundImage: `linear-gradient(#fff8f3bb,#fff8f3dd),url(${data.hero})` } : undefined}>
           <div>
-            <h1 className="text-4xl font-bold md:text-6xl">Happy Anniversary, My Love ❤️</h1>
-            <p className="hand my-5 text-2xl">ถึง {data.partner} จาก {data.owner}</p>
+            <h1 className="text-4xl font-bold md:text-6xl">ສຸກສັນວັນຄົບຮອບ ❤️</h1>
+            <p className="hand my-5 text-2xl">ເຖິງ {data.partner} ຈາກ {data.owner}</p>
             <motion.div className="my-8 flex justify-center text-main" animate={stage === 'closed' ? { rotate: [0, -5, 5, 0] } : { scale: [1, 1.8, 0], rotate: 20 }} transition={{ duration: 1.2, repeat: stage === 'closed' ? Infinity : 0, repeatDelay: 1 }}><Gift size={130} strokeWidth={1} /></motion.div>
-            {stage === 'open' ? <a href="#story" className="btn">เลื่อนดูเรื่องราวของเรา</a> : <button onClick={open} disabled={stage !== 'closed'} className="btn">Open Your Surprise</button>}
+            {stage === 'open' ? <a href="#story" className="btn">ເບິ່ງເລື່ອງລາວຂອງພວກເຮົາ</a> : <button onClick={open} disabled={stage !== 'closed'} className="btn">ເປີດຂອງຂວັນ</button>}
           </div>
         </header>
 
         {stage === 'open' && <main>
           <motion.section {...reveal} id="story" className="sec">
-            <h2 className="text-3xl">Our Love Counter</h2>
-            <p className="my-4 text-6xl font-bold text-main">{now ? Math.max(0, Math.floor((+now - +new Date(data.start)) / 864e5)) || 0 : 0} วัน</p>
-            <div className="grid grid-cols-5 gap-2">{['ปี', 'เดือน', 'วัน', 'ชม.', 'นาที'].map((u, i) => <div key={u} className="glass !p-3"><b className="text-2xl">{count[i]}</b><div>{u}</div></div>)}</div>
-            <p className="hand mt-5 text-xl">Every second with you is special.</p>
-            {left > 0 && <p>อีก {left} วันจะถึงวันครบรอบ {fmt(data.anniversary)}</p>}
+            <h2 className="text-3xl">ໄລຍະເວລາຄວາມຮັກຂອງເຮົາ</h2>
+            <p className="my-4 text-6xl font-bold text-main">{now ? Math.max(0, Math.floor((+now - +new Date(data.start)) / 864e5)) || 0 : 0} ມື້</p>
+            <div className="grid grid-cols-5 gap-2">{['ປີ', 'ເດືອນ', 'ມື້', 'ຊມ.', 'ນາທີ'].map((u, i) => <div key={u} className="glass !p-3"><b className="text-2xl">{count[i]}</b><div>{u}</div></div>)}</div>
+            <p className="hand mt-5 text-xl">ທຸກວິນາທີທີ່ຢູ່ນຳເຈົ້າລ້ວນມີຄວາມໝາຍ</p>
+            {left > 0 && <p>ອີກ {left} ມື້ຈະຮອດວັນຄົບຮອບ {fmt(data.anniversary)}</p>}
           </motion.section>
 
           <section className="sec">
-            <h2 className="mb-8 text-3xl">Our Memories</h2>
+            <h2 className="mb-8 text-3xl">ຮູບຄວາມຊົງຈຳຂອງເຮົາ</h2>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{data.memories.map((m, i) => <motion.button {...reveal} key={i} onClick={() => setZoom(i)} className={`bg-white p-2 pb-4 shadow-xl ${i % 2 ? 'rotate-2' : '-rotate-2'}`}><Photo src={m.image} alt={m.title} /><p className="hand mt-2">{m.title}</p><small>{fmt(m.date)}</small></motion.button>)}</div>
           </section>
 
           <section className="sec">
-            <h2 className="mb-8 text-3xl">Our Love Timeline</h2>
+            <h2 className="mb-8 text-3xl">ໄທມ໌ລາຍຄວາມຮັກຂອງເຮົາ</h2>
             <ol className="border-l-2 border-main text-left">{data.timeline.map((t, i) => <motion.li {...reveal} key={i} className="relative mb-6 pl-8"><Heart className="absolute -left-[11px] top-5 fill-current text-main" size={20} /><div className="glass"><small>{fmt(t.date)}</small><p className="text-lg">{t.title}</p></div></motion.li>)}</ol>
           </section>
 
           <section className="sec">
-            <h2 className="mb-8 text-3xl">Love Letter</h2>
-            {!letter ? <button onClick={() => setLetter(true)} className="relative mx-auto block h-48 w-72 rounded-xl bg-soft shadow-xl" aria-label="เปิดจดหมาย"><span className="absolute inset-x-0 top-0 h-28 bg-main/30" style={{ clipPath: 'polygon(0 0,100% 0,50% 100%)' }} /><Heart className="absolute left-[126px] top-20 fill-current text-main" size={36} /><span className="absolute inset-x-0 bottom-4">แตะเพื่อเปิด</span></button>
-              : <motion.div initial={{ rotateX: -90 }} animate={{ rotateX: 0 }} className="hand rounded-xl bg-white p-6 text-left text-xl shadow-xl">{data.letter.split('\n').map((l, i) => <motion.p key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + i * 0.5 }} className="min-h-[1em]">{l}</motion.p>)}<p className="mt-6 text-center text-main">I Love You Forever ❤️</p><p className="text-right">{data.owner}</p></motion.div>}
+            <h2 className="mb-8 text-3xl">ຈົດໝາຍຮັກ</h2>
+            {!letter ? <button onClick={() => setLetter(true)} className="relative mx-auto block h-48 w-72 rounded-xl bg-soft shadow-xl" aria-label="ເປີດຈົດໝາຍ"><span className="absolute inset-x-0 top-0 h-28 bg-main/30" style={{ clipPath: 'polygon(0 0,100% 0,50% 100%)' }} /><Heart className="absolute left-[126px] top-20 fill-current text-main" size={36} /><span className="absolute inset-x-0 bottom-4">ແຕະເພື່ອເປີດ</span></button>
+            : <motion.div initial={{ rotateX: -90 }} animate={{ rotateX: 0 }} className="hand rounded-xl bg-white p-6 text-left text-xl shadow-xl">{data.letter.split('\n').map((l, i) => <motion.p key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 + i * 0.5 }} className="min-h-[1em]">{l}</motion.p>)}<p className="mt-6 text-center text-main">ຮັກເຈົ້າຕະຫຼອດໄປ ❤️</p><p className="text-right">{data.owner}</p></motion.div>}
           </section>
 
           <section className="sec">
-            <h2 className="mb-8 text-3xl">Reasons Why I Love You</h2>
+            <h2 className="mb-8 text-3xl">ເຫດຜົນທີ່ຂ້ອຍຮັກເຈົ້າ</h2>
             <div className="grid gap-4 md:grid-cols-3">{data.reasons.map((r, i) => <motion.button key={i} onClick={() => setPicked(picked === i ? null : i)} animate={{ scale: picked === i ? 1.07 : 1 }} whileTap={{ rotate: 3 }} className={`glass ${picked === i ? '!bg-soft' : ''}`}><Heart className={`mx-auto mb-3 text-main ${picked === i ? 'fill-current' : ''}`} />{r}</motion.button>)}</div>
           </section>
 
           <section className="sec flex min-h-screen flex-col items-center justify-center">
-            <h2 className="mb-8 text-4xl">Will You Stay With Me Forever?</h2>
-            <button onClick={() => setYes(true)} className="btn text-2xl">Yes ❤️</button>
-            {yes && <><motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} className="hand mt-8 text-3xl text-main">เย้! สัญญาแล้วนะ {data.partner} เราจะอยู่ด้วยกันตลอดไป</motion.p><p className="mt-4">Thank you for being part of my life.</p>
+            <h2 className="mb-8 text-4xl">ຈະຢູ່ຄຽງຂ້າງກັນຕະຫຼອດໄປໄດ້ບໍ?</h2>
+            <button onClick={() => setYes(true)} className="btn text-2xl">ໄດ້ ❤️</button>
+            {yes && <><motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} className="hand mt-8 text-3xl text-main">ເຢ້! ສັນຍາແລ້ວເດີ {data.partner} ເຮົາຈະຢູ່ນຳກັນຕະຫຼອດໄປ</motion.p><p className="mt-4">ຂອບໃຈທີ່ເປັນສ່ວນໜຶ່ງໃນຊີວິດຂອງຂ້ອຍ</p>
               {Array.from({ length: 40 }, (_, i) => <motion.span key={i} className="pointer-events-none fixed left-1/2 top-1/2 text-2xl text-main" initial={{ x: 0, y: 0 }} animate={{ x: Math.cos(i) * (100 + i * 8), y: Math.sin(i) * (100 + i * 8), opacity: 0 }} transition={{ duration: 2.5 }}>♥</motion.span>)}</>}
           </section>
         </main>}
 
         <AnimatePresence>{zoom !== null && data.memories[zoom] && <motion.div role="dialog" aria-modal initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setZoom(null)} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-5">
           <figure className="w-full max-w-lg bg-white p-3 text-center">{data.memories[zoom].image ? <img src={data.memories[zoom].image} alt="" className="max-h-[70vh] w-full object-contain" /> : <Photo alt="" />}<figcaption className="hand mt-2">{data.memories[zoom].title}<br />{fmt(data.memories[zoom].date)}</figcaption></figure>
-          <button aria-label="ปิด" className="btn absolute left-4 top-4"><X /></button></motion.div>}</AnimatePresence>
+          <button aria-label="ປິດ" className="btn absolute left-4 top-4"><X /></button></motion.div>}</AnimatePresence>
       </div>
     </MotionConfig>
   );

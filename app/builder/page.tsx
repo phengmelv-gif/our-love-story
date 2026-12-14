@@ -1,65 +1,52 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Eye, Heart, ImagePlus, Music2, Plus, RotateCcw, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import Site from '../../components/Site';
 import { db, sample, type Data, type Item } from '../../lib/data';
 
 const read = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(f); });
-async function shrink(f: File) {
-  const img = await createImageBitmap(f), k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-  c.width = img.width * k; c.height = img.height * k; c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.75);
-}
+async function shrink(f: File) { const img = await createImageBitmap(f), k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .75); }
+
+const groups = [
+  { id: 'home', icon: '⌂', title: 'ໜ້າຫຼັກ ແລະ ຂໍ້ມູນເວັບ', subtitle: 'ຕັ້ງຊື່ ແລະ ວັນສຳຄັນ' },
+  { id: 'design', icon: '✿', title: 'ຮູບແບບ ແລະ ສີສັນ', subtitle: 'ເລືອກພາບ ແລະ ສີຂອງເລື່ອງ' },
+  { id: 'letter', icon: '✉', title: 'ຈົດໝາຍຮັກ', subtitle: 'ຂຽນຄວາມໃນໃຈສຳລັບຄົນພິເສດ' },
+  { id: 'memories', icon: '▧', title: 'ຮູບຄວາມຊົງຈຳ', subtitle: 'ເພີ່ມຮູບ ແລະ ຄຳບັນຍາຍ' },
+  { id: 'timeline', icon: '▦', title: 'ໄທມ໌ລາຍຄວາມຊົງຈຳ', subtitle: 'ເລົ່າເຫດການສຳຄັນຂອງພວກເຮົາ' },
+  { id: 'music', icon: '♫', title: 'ເພງປະກອບ', subtitle: 'ເພີ່ມເພງທີ່ມີຄວາມໝາຍ' },
+];
 
 export default function Builder() {
-  const [d, setD] = useState<Data>(sample);
-  const [ready, setReady] = useState(false);
-  const [preview, setPreview] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [link, setLink] = useState('');
+  const [d, setD] = useState<Data>(sample), [ready, setReady] = useState(false), [preview, setPreview] = useState(false), [msg, setMsg] = useState(''), [link, setLink] = useState('');
+  const [active, setActive] = useState('home'), [open, setOpen] = useState('home');
   useEffect(() => { try { const s = localStorage.getItem('draft'); if (s) setD(JSON.parse(s)); } catch {} setReady(true); }, []);
-  useEffect(() => { if (ready) try { localStorage.setItem('draft', JSON.stringify(d)); } catch { setMsg('พื้นที่บันทึกร่างเต็ม กรุณาเผยแพร่ก่อนปิดหน้านี้'); } }, [d, ready]);
+  useEffect(() => { if (ready) try { localStorage.setItem('draft', JSON.stringify(d)); } catch { setMsg('ບໍ່ສາມາດບັນທຶກຮ່າງໄດ້ ກະລຸນາເຜີຍແຜ່ກ່ອນອອກຈາກໜ້ານີ້'); } }, [d, ready]);
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setD(p => ({ ...p, [k]: v }));
-  const image = async (f: File | undefined, done: (s: string) => void) => { if (!f) return; try { done(await shrink(f)); } catch { setMsg('อ่านรูปไม่ได้ ลองใช้ JPG หรือ PNG'); } };
-  const music = async (f?: File) => { if (!f) return; if (f.size > 3e6) return setMsg('ไฟล์เพลงต้องไม่เกิน 3 MB'); set('music', await read(f)); };
-  const publish = async () => {
-    if (!db) return setMsg('ต้องตั้งค่า Supabase ก่อนเผยแพร่ (ดู README)');
-    setMsg('กำลังเผยแพร่…');
-    const { data, error } = await db.rpc('publish_site', { p: d });
-    if (error) return setMsg('เผยแพร่ไม่สำเร็จ: ' + error.message);
-    setLink(`${location.origin}/?id=${data}`); setMsg('เผยแพร่แล้ว');
-  };
-  if (preview) return <><Site data={d} /><button className="btn fixed bottom-4 left-4 z-40" onClick={() => setPreview(false)}>กลับไปแก้ไข</button></>;
+  const image = async (f: File | undefined, done: (s: string) => void) => { if (!f) return; try { done(await shrink(f)); setMsg(''); } catch { setMsg('ອ່ານຮູບບໍ່ໄດ້ ກະລຸນາເລືອກ JPG ຫຼື PNG'); } };
+  const music = async (f?: File) => { if (!f) return; if (f.size > 3e6) return setMsg('ໄຟລ໌ເພງຕ້ອງມີຂະໜາດບໍ່ເກີນ 3 MB'); try { set('music', await read(f)); setMsg(''); } catch { setMsg('ອ່ານໄຟລ໌ເພງບໍ່ໄດ້'); } };
+  const publish = async () => { if (!db) return setMsg('ກະລຸນາຕັ້ງຄ່າ Supabase ກ່ອນເຜີຍແຜ່ (ເບິ່ງ README)'); setMsg('ກຳລັງເຜີຍແຜ່…'); try { const { data, error } = await db.rpc('publish_site', { p: d }); if (error) return setMsg('ເຜີຍແຜ່ບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); setLink(`${location.origin}/?id=${data}`); setMsg('ເຜີຍແຜ່ສຳເລັດແລ້ວ'); } catch { setMsg('ເຊື່ອມຕໍ່ບໍ່ສຳເລັດ ກະລຸນາກວດອິນເຕີເນັດ'); } };
+  if (preview) return <><Site data={d} /><button className="btn fixed bottom-4 left-4 z-40" onClick={() => setPreview(false)}>ກັບໄປແກ້ໄຂ</button></>;
 
-  const list = (key: 'memories' | 'timeline', label: string) => {
-    const edit = (i: number, patch: Partial<Item>) => setD(p => ({ ...p, [key]: p[key].map((x, j) => j === i ? { ...x, ...patch } : x) }));
-    return <section className="glass space-y-3"><h2 className="text-xl">{label}</h2>
-      {d[key].map((m, i) => <div key={i} className="space-y-2 rounded-xl bg-white/70 p-3">
-        <input type="date" className="field" value={m.date} onChange={e => edit(i, { date: e.target.value })} />
-        <input className="field" aria-label="คำบรรยาย" value={m.title} onChange={e => edit(i, { title: e.target.value })} />
-        {key === 'memories' && <>{m.image && <img src={m.image} alt="" className="h-24" />}<input type="file" accept="image/*" onChange={e => image(e.target.files?.[0], s => edit(i, { image: s }))} /></>}
-        <button className="flex gap-1 text-main" onClick={() => set(key, d[key].filter((_, j) => j !== i))}><Trash2 size={18} />ลบ</button></div>)}
-      <button className="btn flex gap-1" onClick={() => set(key, [...d[key], { date: '', title: 'ความทรงจำใหม่' }])}><Plus />เพิ่ม</button></section>;
-  };
-  const text = (k: 'partner' | 'owner' | 'start' | 'anniversary' | 'main' | 'soft', label: string, type = 'text') =>
-    <label className="block">{label}<input type={type} className="field h-11" value={d[k]} onChange={e => set(k, e.target.value)} /></label>;
+  const field = (k: 'partner' | 'owner' | 'start' | 'anniversary', label: string, type = 'text') => <label className="block text-sm font-semibold text-ink">{label}<input type={type} className="field mt-1.5 h-11" value={d[k]} onChange={e => set(k, e.target.value)} /></label>;
+  const list = (key: 'memories' | 'timeline') => { const edit = (i: number, patch: Partial<Item>) => setD(p => ({ ...p, [key]: p[key].map((x, j) => j === i ? { ...x, ...patch } : x) })); return <div className="space-y-3">{d[key].map((m, i) => <div key={i} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4"><label className="block text-sm font-semibold">ວັນທີ<input type="date" className="field mt-1.5" value={m.date} onChange={e => edit(i, { date: e.target.value })} /></label><label className="block text-sm font-semibold">{key === 'timeline' ? 'ເຫດການ' : 'ຄຳບັນຍາຍ'}<input className="field mt-1.5" value={m.title} onChange={e => edit(i, { title: e.target.value })} /></label>{key === 'memories' && <><label className="block text-sm font-semibold">ຮູບພາບ<input type="file" accept="image/*" className="mt-2 block w-full text-sm" onChange={e => image(e.target.files?.[0], s => edit(i, { image: s }))} /></label>{m.image && <img src={m.image} alt="ຮູບຄວາມຊົງຈຳ" className="h-28 rounded-xl object-cover" />}</>}<button className="flex items-center gap-1 text-sm text-rose-700" onClick={() => set(key, d[key].filter((_, j) => j !== i))}><Trash2 size={16} />ລຶບລາຍການ</button></div>)}<button className="btn flex items-center gap-2" onClick={() => set(key, [...d[key], { date: '', title: key === 'timeline' ? 'ເຫດການສຳຄັນ' : 'ຄວາມຊົງຈຳໃໝ່' }])}><Plus size={18} />ເພີ່ມລາຍການ</button></div>; };
 
-  return <main className="mx-auto max-w-xl space-y-5 p-4 pb-28">
-    <h1 className="text-3xl">แต่งเรื่องราวความรักของเรา</h1>
-    <section className="glass space-y-3">
-      {text('partner', 'ชื่อแฟน')}{text('owner', 'ชื่อของคุณ')}{text('start', 'วันเวลาที่เริ่มคบ', 'datetime-local')}{text('anniversary', 'วันครบรอบ', 'date')}{text('main', 'สีหลัก', 'color')}{text('soft', 'สีพื้นหลัง', 'color')}
-      <label className="block">รูปพื้นหลังหน้าแรก<input type="file" accept="image/*" onChange={e => image(e.target.files?.[0], s => set('hero', s))} /></label>
-      {d.hero && <button className="text-main" onClick={() => set('hero', '')}>ลบรูปพื้นหลัง</button>}
-      <label className="block">เพลง (ไม่เกิน 3 MB)<input type="file" accept="audio/*" onChange={e => music(e.target.files?.[0])} /></label>
-      {d.music && <button className="text-main" onClick={() => set('music', '')}>ลบเพลง</button>}
-      <label className="block">จดหมายรัก<textarea rows={8} className="field" value={d.letter} onChange={e => set('letter', e.target.value)} /></label>
-      <label className="block">เหตุผลที่รัก (บรรทัดละ 1 ข้อ)<textarea rows={5} className="field" value={d.reasons.join('\n')} onChange={e => set('reasons', e.target.value.split('\n'))} /></label>
-    </section>
-    {list('memories', 'รูปความทรงจำ')}{list('timeline', 'ไทม์ไลน์')}
-    <button className="text-main underline" onClick={() => setD(sample)}>คืนค่าข้อมูลตัวอย่างทั้งหมด</button>
-    <div className="glass fixed inset-x-2 bottom-2 z-10 mx-auto max-w-xl !p-3 text-center">
-      <div className="flex justify-center gap-3"><button className="btn" onClick={() => setPreview(true)}>ดูตัวอย่าง</button><button className="btn" onClick={publish}>เผยแพร่</button></div>
-      <p role="status">{msg}</p>{link && <a href={link} className="break-all underline">{link}</a>}
+  const content = (id: string) => {
+    if (id === 'home') return <div className="grid gap-4 sm:grid-cols-2">{field('partner', 'ຊື່ຄົນພິເສດ')}{field('owner', 'ຊື່ຂອງທ່ານ')}{field('start', 'ວັນ ແລະ ເວລາທີ່ເລີ່ມຄົບກັນ', 'datetime-local')}{field('anniversary', 'ວັນຄົບຮອບ', 'date')}</div>;
+    if (id === 'design') return <div className="space-y-4"><label className="block text-sm font-semibold">ຮູບພື້ນຫຼັງໜ້າຫຼັກ<input type="file" accept="image/*" className="mt-2 block w-full text-sm" onChange={e => image(e.target.files?.[0], s => set('hero', s))} /></label>{d.hero && <div className="flex items-center gap-3"><img src={d.hero} alt="ຮູບພື້ນຫຼັງ" className="h-20 w-28 rounded-xl object-cover" /><button className="text-sm text-rose-700" onClick={() => set('hero', '')}>ລຶບຮູບ</button></div>}<div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold">ສີຫຼັກ<input type="color" className="field mt-1.5 h-12 p-1" value={d.main} onChange={e => set('main', e.target.value)} /></label><label className="text-sm font-semibold">ສີພື້ນຫຼັງ<input type="color" className="field mt-1.5 h-12 p-1" value={d.soft} onChange={e => set('soft', e.target.value)} /></label></div></div>;
+    if (id === 'letter') return <div className="space-y-4"><label className="block text-sm font-semibold">ຈົດໝາຍຮັກ<textarea rows={8} className="field mt-1.5" value={d.letter} onChange={e => set('letter', e.target.value)} /></label><label className="block text-sm font-semibold">ເຫດຜົນທີ່ຮັກ (ໜຶ່ງຂໍ້ຕໍ່ໜຶ່ງແຖວ)<textarea rows={5} className="field mt-1.5" value={d.reasons.join('\n')} onChange={e => set('reasons', e.target.value.split('\n'))} /></label></div>;
+    if (id === 'memories') return list('memories'); if (id === 'timeline') return list('timeline');
+    return <div className="space-y-3"><p className="text-sm text-stone-600">ເພງຈະດັງເມື່ອຄົນຮັກເປີດກ່ອງຂອງຂວັນ</p><label className="block text-sm font-semibold">ເລືອກໄຟລ໌ເພງ (ບໍ່ເກີນ 3 MB)<input type="file" accept="audio/*" className="mt-2 block w-full text-sm" onChange={e => music(e.target.files?.[0])} /></label>{d.music && <div className="flex items-center gap-2 text-sm text-emerald-800"><Music2 size={18} />ເພີ່ມເພງແລ້ວ<button className="ml-2 text-rose-700" onClick={() => set('music', '')}>ລຶບ</button></div>}</div>;
+  };
+
+  return <main className="min-h-screen bg-[#f8f6f2] text-stone-800">
+    <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-2 backdrop-blur md:px-7"><a href="/" className="flex items-center gap-2 font-bold text-rose-800"><Heart size={22} fill="currentColor" /><span>Our Love Story</span></a><span className="hidden text-sm text-stone-500 sm:block">ບັນທຶກຮ່າງອັດຕະໂນມັດ <Check size={15} className="inline text-emerald-700" /></span><button className="btn !px-4 !py-2" onClick={() => setPreview(true)}><Eye className="mr-1 inline" size={17} />ເບິ່ງຕົວຢ່າງ</button></header>
+    <div className="mx-auto grid max-w-[1500px] lg:grid-cols-[390px_minmax(0,1fr)]">
+      <aside className="border-b border-stone-200 bg-white p-4 md:p-6 lg:min-h-[calc(100vh-64px)] lg:border-b-0 lg:border-r"><div className="mb-5"><div className="flex items-center gap-3"><h1 className="text-2xl font-bold md:text-3xl">ສ້າງເລື່ອງລາວຂອງທ່ານ</h1><span className="whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs text-emerald-800">● ພ້ອມແກ້ໄຂ</span></div><p className="mt-2 text-sm text-stone-500">ຂໍ້ມູນຈະຖືກບັນທຶກໄວ້ໃນບຣາວເຊີນີ້</p></div>
+        <div className="space-y-2">{groups.map(g => <section key={g.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm"><button className="flex w-full items-center gap-3 p-4 text-left" onClick={() => { setOpen(open === g.id ? '' : g.id); setActive(g.id); }}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-xl text-rose-800">{g.icon}</span><span className="min-w-0 flex-1"><b className="block">{g.title}</b><small className="text-stone-500">{g.subtitle}</small></span><ChevronDown className={`transition ${open === g.id ? 'rotate-180' : ''}`} size={18} /></button>{open === g.id && <div className="border-t border-stone-100 p-4">{content(g.id)}</div>}</section>)}</div>
+        <button className="mt-5 flex items-center gap-2 text-sm text-rose-800 underline" onClick={() => { setD(sample); setMsg('ຄືນຄ່າຕົວຢ່າງແລ້ວ'); }}><RotateCcw size={15} />ຄືນຄ່າເລີ່ມຕົ້ນ</button>
+      </aside>
+      <section className="min-w-0 p-4 pb-28 md:p-7"><div className="mx-auto max-w-4xl"><div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2">{groups.map((g, i) => <button key={g.id} onClick={() => { setActive(g.id); setOpen(g.id); }} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold ${active === g.id ? 'border-amber-400 bg-amber-300 text-amber-950' : 'border-stone-300 bg-white text-stone-600'}`}>{g.icon} {g.title.split(' ')[0]}{i === 0 ? '' : ''}</button>)}</div><div className="grid min-h-[580px] place-items-center overflow-hidden rounded-[28px] border border-[#e4d6ac] bg-[radial-gradient(ellipse_at_center,_#fffdf5_0%,_#f9efcc_100%)] p-4 shadow-lg md:p-8"><div className="w-full max-w-2xl rounded-3xl bg-white/90 p-6 text-center shadow-xl md:p-12"><div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full bg-amber-500 text-white shadow-lg"><Heart fill="currentColor" /></div><p className="hand mb-3 text-lg text-amber-700">ເລື່ອງພິເສດສຳລັບສອງເຮົາ</p><h2 className="text-3xl font-bold leading-relaxed text-stone-800 md:text-4xl">ເລື່ອງລາວຄວາມຮັກ<br />ຂອງ {d.partner || 'ພວກເຮົາ'}</h2><p className="my-5 text-stone-600">ຈາກ {d.owner || 'ຂ້ອຍ'} ດ້ວຍຄວາມຮັກ</p><div className="mx-auto mb-6 grid max-w-md grid-cols-2 gap-3 text-left text-sm"><span className="rounded-xl bg-rose-50 p-3">♡ ຮູບຄວາມຊົງຈຳ<br /><b>{d.memories.length} ຮູບ</b></span><span className="rounded-xl bg-amber-50 p-3">♡ ເຫດການສຳຄັນ<br /><b>{d.timeline.length} ເຫດການ</b></span></div><button onClick={() => setPreview(true)} className="btn w-full !bg-amber-600">ເປີດເບິ່ງເລື່ອງລາວ <span className="ml-2">→</span></button><p className="mt-4 text-sm text-stone-500">ຕົວຢ່າງຈະອັບເດດຕາມຂໍ້ມູນຂອງທ່ານ</p></div></div></div></section>
     </div>
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 p-3 shadow-lg backdrop-blur"><div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 sm:flex-row"><p role="status" className="max-w-full truncate text-sm text-stone-600">{msg}{link && <> · <a className="underline" href={link}>{link}</a></>}</p><div className="flex shrink-0 gap-2"><button className="btn !border !border-stone-300 !bg-white !py-2.5 !text-stone-700 !shadow-none" onClick={() => setPreview(true)}><Eye className="mr-1 inline" size={17} />ຕົວຢ່າງ</button><button className="btn !bg-amber-400 !py-2.5 !text-amber-950" onClick={publish}><Upload className="mr-1 inline" size={17} />ເຜີຍແຜ່</button></div></div></div>
   </main>;
 }

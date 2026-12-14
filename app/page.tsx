@@ -10,11 +10,11 @@ export default function Page() {
   useEffect(() => { (async () => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) return setData(sample);
-    if (!db) return setError('ยังไม่ได้ตั้งค่า Supabase');
+    if (!db) return setError('ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ Supabase');
     const res = await db.rpc('get_site', { p: id });
-    if (res.error || !res.data) setError('เปิดลิงก์ไม่ได้ ตรวจสอบลิงก์หรืออินเทอร์เน็ตแล้วลองใหม่');
+    if (res.error || !res.data) setError('ເປີດລິ້ງບໍ່ໄດ້ ກະລຸນາກວດລິ້ງ ຫຼື ອິນເຕີເນັດ ແລ້ວລອງໃໝ່');
     else setData(res.data);
-  })().catch(() => setError('เชื่อมต่อไม่ได้ กรุณาลองใหม่')); }, []);
+  })().catch(() => setError('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່')); }, []);
   if (data) return <Site data={data} />;
-  return <div className="grid min-h-screen place-items-center p-6 text-center">{error || <Heart className="animate-ping text-main" size={48} aria-label="กำลังโหลด" />}</div>;
+  return <div className="grid min-h-screen place-items-center p-6 text-center">{error || <Heart className="animate-ping text-main" size={48} aria-label="ກຳລັງໂຫຼດ" />}</div>;
 }
