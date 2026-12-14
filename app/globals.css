@@ -1,0 +1,15 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{--main:#d9536f;--soft:#ffd9e0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body),sans-serif;color:#5a2a3a;background:#fff8f3}
+h1,h2{font-family:var(--head),serif}
+.hand{font-family:var(--hand),cursive}
+@layer components{
+ .btn{@apply rounded-full bg-main px-6 py-3 text-white shadow-lg transition hover:scale-105 focus-visible:outline focus-visible:outline-4;}
+ .glass{@apply rounded-3xl border border-white/70 bg-white/50 p-5 backdrop-blur;}
+ .sec{@apply mx-auto max-w-3xl px-5 py-20 text-center;}
+ .field{@apply w-full rounded-xl border border-pink-200 bg-white px-3 py-2;}
+}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg)}}
+.float{position:fixed;bottom:-40px;animation:rise linear infinite;pointer-events:none;color:var(--main);opacity:.35}
+@media (prefers-reduced-motion:reduce){.float{display:none}}
