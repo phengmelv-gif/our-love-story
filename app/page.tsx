@@ -16,5 +16,5 @@ export default function Page() {
     else setData(res.data);
   })().catch(() => setError('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່')); }, []);
   if (data) return <Site data={data} />;
-  return <div className="grid min-h-screen place-items-center p-6 text-center">{error || <Heart className="animate-ping text-main" size={48} aria-label="ກຳລັງໂຫຼດ" />}</div>;
+  return <div className="loading-screen"><div className="loading-card"><span className="loading-heart"><Heart size={28} fill="currentColor" aria-hidden="true" /></span><strong>{error ? 'ເປີດເລື່ອງລາວບໍ່ສຳເລັດ' : 'ກຳລັງກະກຽມຄວາມຊົງຈຳ'}</strong><p>{error || 'ລໍຖ້າຈັກໜ້ອຍເດີ…'}</p>{error && <a href="/" className="journal-primary">ລອງເປີດອີກຄັ້ງ ♡</a>}</div></div>;
 }
