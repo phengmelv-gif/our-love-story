@@ -20,14 +20,17 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
     }
     try {
       sessionStorage.setItem('love-story-unlocked', 'yes');
-      sessionStorage.setItem('love-story-autoplay', 'yes');
     } catch { /* Unlock for this page view even if storage is unavailable. */ }
     setError('');
+    // Start audio synchronously from the submit gesture so mobile browsers
+    // treat playback as user initiated instead of blocking effect-based autoplay.
+    window.dispatchEvent(new Event('love-story-password-unlocked'));
     setUnlocked(true);
   };
 
-  if (unlocked) return <>{children}</>;
-  return <main className="password-screen">
+  return <>
+  <div hidden={!unlocked} aria-hidden={!unlocked}>{children}</div>
+  {!unlocked && <main className="password-screen">
     <div className="password-hearts" aria-hidden="true">♡　♥　✿　♡　♥</div>
     <form className="password-card" onSubmit={submit}>
       <div className="password-icon"><Heart size={30} fill="currentColor" /></div>
@@ -38,5 +41,6 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
       {error && <p className="password-error" role="alert">{error}</p>}
       <button className="password-submit" type="submit">ເປີດຂອງຂວັນ 💝</button>
     </form>
-  </main>;
+  </main>}
+  </>;
 }
