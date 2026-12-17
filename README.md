@@ -15,3 +15,12 @@
 - การเผยแพร่แต่ละครั้งได้ลิงก์ใหม่ ลิงก์เก่าลบได้จาก Supabase
 - /builder ไม่มีรหัสผ่าน คนที่รู้ที่อยู่เว็บสามารถเผยแพร่ข้อมูลลงฐานข้อมูลของคุณได้ ควรเพิ่ม Supabase Auth หากจะเปิดให้ใช้ระยะยาว
 - ข้อมูลรวม (รูปและเพลง) ต้องไม่เกินประมาณ 8 MB
+
+## Deploy to GitHub Pages
+This repository is configured to publish as a static site at `https://phengmelv-gif.github.io/our-love-story/` whenever changes reach `main`.
+
+1. In GitHub, open **Settings → Pages** and set the publishing source to **GitHub Actions**.
+2. If you use Supabase publishing and shared `?id=` links, add repository Actions secrets named `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Push to `main` or run **Actions → Deploy to GitHub Pages → Run workflow**. The deployed site is available from the Pages deployment URL.
+
+GitHub Pages serves the exported frontend only. Supabase features need those public client configuration values and a configured Supabase project; no server-side Next.js functions run on Pages.
