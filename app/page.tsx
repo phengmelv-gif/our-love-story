@@ -17,12 +17,6 @@ export default function Page() {
     if (res.error || !res.data) setError('ເປີດລິ້ງບໍ່ໄດ້ ກະລຸນາກວດລິ້ງ ຫຼື ອິນເຕີເນັດ ແລ້ວລອງໃໝ່');
     else setData(res.data);
   })().catch(() => setError('ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່')); }, []);
-<<<<<<< HEAD
   if (data) return <PasswordGate><Site data={data} /></PasswordGate>;
-  return <div className="loading-screen"><div className="loading-card"><span className="loading-heart"><Heart size={28} fill="currentColor" aria-hidden="true" /></span><strong>{error ? 'ເປີດເລື່ອງລາວບໍ່ສຳເລັດ' : 'ກຳລັງກະກຽມຄວາມຊົງຈຳ'}</strong><p>{error || 'ລໍຖ້າຈັກໜ້ອຍເດີ…'}</p>{error && <a href="/" className="journal-primary">ລອງເປີດອີກຄັ້ງ ♡</a>}</div></div>;
-=======
-
-  const content = data ? <Site data={data} /> : <div className="loading-screen"><div className="loading-card"><span className="loading-heart"><Heart size={28} fill="currentColor" aria-hidden="true" /></span><strong>{error ? 'ເປີດເລື່ອງລາວບໍ່ສຳເລັດ' : 'ກຳລັງກະກຽມຄວາມຊົງຈຳ'}</strong><p>{error || 'ລໍຖ້າຈັກໜ້ອຍເດີ…'}</p>{error && <a href={withBasePath('/')} className="journal-primary">ລອງເປີດອີກຄັ້ງ ♡</a>}</div></div>;
-  return <PasswordGate>{content}</PasswordGate>;
->>>>>>> 8409b34886a1c0e970c04054bddc0e2b276ae5ad
+  return <div className="loading-screen"><div className="loading-card"><span className="loading-heart"><Heart size={28} fill="currentColor" aria-hidden="true" /></span><strong>{error ? 'ເປີດເລື່ອງລາວບໍ່ສຳເລັດ' : 'ກຳລັງກະກຽມຄວາມຊົງຈຳ'}</strong><p>{error || 'ລໍຖ້າຈັກໜ້ອຍເດີ…'}</p>{error && <a href={withBasePath('/')} className="journal-primary">ລອງເປີດອີກຄັ້ງ ♡</a>}</div></div>;
 }

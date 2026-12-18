@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="120" fill="#fff9f2"/>
   <path d="M256 414 91 255C-12 147 133 31 256 151 379 31 524 147 421 255Z" fill="#bd6474"/>
   <path d="m256 357-119-114c-59-62 19-123 81-65l38 36 38-36c62-58 140 3 81 65Z" fill="#f8dfe0" opacity=".55"/>
 </svg>
-=======
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#fff0ed"/><path d="M32 52S9 38 9 23a12 12 0 0 1 23-4 12 12 0 0 1 23 4c0 15-23 29-23 29Z" fill="#bd6474"/></svg>
->>>>>>> 8409b34886a1c0e970c04054bddc0e2b276ae5ad

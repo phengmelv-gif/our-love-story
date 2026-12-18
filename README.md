@@ -19,7 +19,7 @@
 ## Deploy to GitHub Pages
 This repository is configured to publish as a static site at `https://phengmelv-gif.github.io/our-love-story/` whenever changes reach `main`.
 
-1. In GitHub, open **Settings → Pages** and set the publishing source to **GitHub Actions**.
+1. In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. If the source is set to **Deploy from a branch** with `main` / `/ (root)`, GitHub Pages displays this README instead of the website.
 2. If you use Supabase publishing and shared `?id=` links, add repository Actions secrets named `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 3. Push to `main` or run **Actions → Deploy to GitHub Pages → Run workflow**. The deployed site is available from the Pages deployment URL.
 
